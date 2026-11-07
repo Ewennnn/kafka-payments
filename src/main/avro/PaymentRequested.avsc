@@ -1,0 +1,36 @@
+{
+  "type": "record",
+  "name": "PaymentRequested",
+  "namespace": "fr.aubay.innov.kafkapayments.avro",
+  "doc": "Demande de paiement reçue par l'application",
+  "fields": [
+    {
+      "name": "paymentId",
+      "type": "string",
+      "doc": "Identifiant unique du paiement"
+    },
+    {
+      "name": "customerId",
+      "type": "string",
+      "doc": "Identifiant du client"
+    },
+    {
+      "name": "amountInMinorUnits",
+      "type": "long",
+      "doc": "Montant en unité monétaire mineure (centimes pour EUR)"
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "doc": "Code devise ISO 4217, par exemple EUR"
+    },
+    {
+      "name": "requestedAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Date et heure de la demande de paiement"
+    }
+  ]
+}
