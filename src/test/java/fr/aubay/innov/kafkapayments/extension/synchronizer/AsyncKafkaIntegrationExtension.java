@@ -4,9 +4,13 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.*;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
+import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.ContainerTestUtils;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+import java.util.Optional;
 
 public class AsyncKafkaIntegrationExtension implements BeforeEachCallback, ParameterResolver {
 
@@ -16,9 +20,12 @@ public class AsyncKafkaIntegrationExtension implements BeforeEachCallback, Param
     public void beforeEach(@NonNull ExtensionContext context) {
         final ApplicationContext applicationContext = SpringExtension.getApplicationContext(context);
         final KafkaListenerEndpointRegistry registry = applicationContext.getBean(KafkaListenerEndpointRegistry.class);
+        final int partitions = this.findEmbeddedKafka(context)
+                .orElseThrow(() -> new ExtensionConfigurationException("The @EmbeddedKafka annotation is required"))
+                .partitions();
 
         registry.getListenerContainers().forEach(container ->
-                ContainerTestUtils.waitForAssignment(container, 3)
+                ContainerTestUtils.waitForAssignment(container, partitions)
         );
 
         getSynchronizer(context).reset(1);
@@ -40,5 +47,12 @@ public class AsyncKafkaIntegrationExtension implements BeforeEachCallback, Param
                 _ -> new AsyncKafkaTestSynchronizer(),
                 AsyncKafkaTestSynchronizer.class
         );
+    }
+
+    private Optional<EmbeddedKafka> findEmbeddedKafka(ExtensionContext context) {
+        return Optional.ofNullable(AnnotatedElementUtils.findMergedAnnotation(
+                context.getRequiredTestClass(),
+                EmbeddedKafka.class
+        ));
     }
 }
