@@ -3,7 +3,6 @@ package fr.aubay.innov.kafkapayments.kafka;
 import fr.aubay.innov.kafkapayments.avro.PaymentRequested;
 import fr.aubay.innov.kafkapayments.extension.synchronizer.AsyncKafkaIntegrationExtension;
 import fr.aubay.innov.kafkapayments.extension.synchronizer.AsyncKafkaTestSynchronizer;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,13 +37,6 @@ class PaymentEventConsumerIT {
 
     @MockitoSpyBean
     private PaymentEventProducer paymentEventProducer;
-
-    @BeforeAll
-    static void configureAvroSecurity() {
-        System.setProperty(
-                "org.apache.avro.SERIALIZABLE_PACKAGES", "fr.aubay.innov.kafkapayments.avro"
-        );
-    }
 
     @Test
     void shouldConsumePaymentEvents(AsyncKafkaTestSynchronizer synchronizer) throws Exception {

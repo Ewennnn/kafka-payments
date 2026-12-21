@@ -110,6 +110,17 @@
                     <stringType>String</stringType>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <org.apache.avro.SERIALIZABLE_PACKAGES>
+                            fr.aubay.innov.kafkapayments.avro
+                        </org.apache.avro.SERIALIZABLE_PACKAGES>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
