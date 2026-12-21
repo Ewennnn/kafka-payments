@@ -1,7 +1,11 @@
 package fr.aubay.innov.kafkapayments.extension.synchronizer;
 
+import org.mockito.Answers;
+import org.mockito.stubbing.Answer;
+
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.doAnswer;
@@ -42,9 +46,17 @@ public class AsyncKafkaTestSynchronizer {
      * @return Objet configuré.
      */
     public <T> T waitFor(T object) {
+        return this.waitFor(object, Answers.CALLS_REAL_METHODS);
+    }
+
+    public <T> T waitFor(T object, Supplier<?> answer) {
+        return this.waitFor(object, _ -> answer.get());
+    }
+
+    public <T> T waitFor(T object, Answer<?> answer) {
         this.registered = true;
         return doAnswer(invocation -> {
-            final Object result = invocation.callRealMethod();
+            final Object result = answer.answer(invocation);
             this.latch.countDown();
             return result;
         }).when(object);
